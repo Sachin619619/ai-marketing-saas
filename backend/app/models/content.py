@@ -33,7 +33,7 @@ class Content(Base):
     parent_content_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         UUID(as_uuid=True), ForeignKey("contents.id", ondelete="SET NULL"), nullable=True
     )
-    metadata: Mapped[dict] = mapped_column(JSONB, default=dict)
+    content_metadata: Mapped[dict] = mapped_column(JSONB, default=dict)
     created_by: Mapped[Optional[uuid.UUID]] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id"), nullable=True
     )

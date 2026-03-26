@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Boolean, Integer, Index
+from sqlalchemy import Column, String, DateTime, Boolean, Integer, Index, ForeignKey
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from typing import Optional
@@ -52,8 +53,8 @@ class Plan(Base):
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     monthly_price_cents: Mapped[int] = mapped_column(Integer, nullable=False)
     annual_price_cents: Mapped[int] = mapped_column(Integer, nullable=False)
-    features: Mapped[dict] = mapped_column(default=dict)
-    limits: Mapped[dict] = mapped_column(default=dict)
+    features: Mapped[dict] = mapped_column(JSONB, default=dict)
+    limits: Mapped[dict] = mapped_column(JSONB, default=dict)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=datetime.utcnow

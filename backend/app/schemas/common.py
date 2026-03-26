@@ -3,6 +3,9 @@ from typing import Optional, Generic, TypeVar, List, Any
 from uuid import UUID
 from datetime import datetime
 
+# Generic type for paginated responses
+T = TypeVar("T")
+
 
 class PaginationParams(BaseModel):
     skip: int = Field(default=0, ge=0)
@@ -31,10 +34,6 @@ class HealthResponse(BaseModel):
     environment: str
     version: str = "1.0.0"
     timestamp: datetime
-
-
-# Generic type for paginated responses
-T = TypeVar("T")
 
 
 class Page(BaseModel, Generic[T]):
