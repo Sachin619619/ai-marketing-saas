@@ -9,7 +9,21 @@ from app.config import settings
 from app.database import init_db, close_db
 
 # Import routers
-from app.api import auth, tenants, onboarding
+from app.api import (
+    auth,
+    tenants,
+    onboarding,
+    strategy,
+    content,
+    campaigns,
+    leads,
+    email_campaigns,
+    email_sequences,
+    analytics,
+    billing,
+    admin,
+    notifications,
+)
 
 
 @asynccontextmanager
@@ -57,6 +71,16 @@ async def global_exception_handler(request: Request, exc: Exception):
 app.include_router(auth.router)
 app.include_router(tenants.router)
 app.include_router(onboarding.router)
+app.include_router(strategy.router)
+app.include_router(content.router)
+app.include_router(campaigns.router)
+app.include_router(leads.router)
+app.include_router(email_campaigns.router)
+app.include_router(email_sequences.router)
+app.include_router(analytics.router)
+app.include_router(billing.router)
+app.include_router(admin.router)
+app.include_router(notifications.router)
 
 
 # Health check endpoint

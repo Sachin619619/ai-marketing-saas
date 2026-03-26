@@ -1,75 +1,171 @@
 'use client'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import * as React from 'react'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
-import { FileText, Plus, Clock } from 'lucide-react'
+import { Spinner } from '@/components/ui/Spinner'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs'
+import { ContentCard, type ContentType } from '@/components/content/ContentCard'
+import { ContentGenerator } from '@/components/content/ContentGenerator'
+import { Plus, Sparkles } from 'lucide-react'
 
-const contents = [
-  { id: '1', title: '10 Proven Strategies for B2B Lead Generation', type: 'blog_post', status: 'published', updatedAt: '2026-03-25' },
-  { id: '2', title: 'How AI is Transforming Marketing in 2026', type: 'linkedin_post', status: 'draft', updatedAt: '2026-03-24' },
-  { id: '3', title: 'Complete Guide to Google Ads Optimization', type: 'ad_copy', status: 'scheduled', updatedAt: '2026-03-23' },
-  { id: '4', title: 'Email Sequence for New Subscribers', type: 'email_template', status: 'draft', updatedAt: '2026-03-22' },
+const mockContent = [
+  {
+    id: '1',
+    title: 'The Ultimate Guide to B2B SaaS Marketing in 2026',
+    type: 'blog_post' as ContentType,
+    status: 'published' as const,
+    createdAt: '2026-03-20',
+    preview: 'A comprehensive guide covering the latest trends, strategies, and tools for B2B SaaS marketing teams looking to scale their outbound efforts and improve CAC...',
+  },
+  {
+    id: '2',
+    title: 'Why Your LinkedIn Ads Are Underperforming (And How to Fix It)',
+    type: 'linkedin_post' as ContentType,
+    status: 'published' as const,
+    createdAt: '2026-03-18',
+    preview: 'Most B2B companies are making these critical mistakes with their LinkedIn ad campaigns. Here is what you need to stop doing today to improve your ROAS...',
+  },
+  {
+    id: '3',
+    title: '30-Day Cold Email Sequence for SaaS Lead Generation',
+    type: 'ad_copy' as ContentType,
+    status: 'draft' as const,
+    createdAt: '2026-03-15',
+    preview: 'A complete email sequence designed to nurture cold leads into demo requests. Includes subject lines, body copy, and follow-up templates...',
+  },
+  {
+    id: '4',
+    title: 'How to Build a Content Engine That Scales 10x',
+    type: 'blog_post' as ContentType,
+    status: 'draft' as const,
+    createdAt: '2026-03-12',
+    preview: 'Learn how to build a sustainable content creation machine that produces high-quality assets without burning out your team...',
+  },
+  {
+    id: '5',
+    title: 'From MQL to SQL: The Complete Nurture Playbook',
+    type: 'linkedin_post' as ContentType,
+    status: 'scheduled' as const,
+    createdAt: '2026-03-10',
+    preview: 'Your marketing qualified leads are not converting to sales qualified leads. Here is a proven playbook that bridges the gap and accelerates pipeline...',
+  },
 ]
 
 export default function ContentPage() {
-  const getTypeLabel = (type: string) => {
-    const map: Record<string, string> = {
-      blog_post: 'Blog Post',
-      linkedin_post: 'LinkedIn Post',
-      ad_copy: 'Ad Copy',
-      email_template: 'Email Template',
+  const [activeTab, setActiveTab] = React.useState('all')
+  const [showGenerator, setShowGenerator] = React.useState(false)
+  const [loading, setLoading] = React.useState(false)
+  const [content, setContent] = React.useState(mockContent)
+
+  const handleGenerate = async (data: {
+    type: ContentType
+    topic: string
+    keywords: string
+    tone: string
+  }) => {
+    setLoading(true)
+    try {
+      // Simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+      const newContent = {
+        id: String(Date.now()),
+        title: `Generated: ${data.topic}`,
+        type: data.type,
+        status: 'draft' as const,
+        createdAt: new Date().toISOString().split('T')[0],
+        preview: `AI-generated content about ${data.topic} with keywords: ${data.keywords}`,
+      }
+      setContent([newContent, ...content])
+      setShowGenerator(false)
+    } finally {
+      setLoading(false)
     }
-    return map[type] || type
   }
 
-  const getStatusVariant = (status: string): 'emerald' | 'amber' | 'outline' => {
-    if (status === 'published') return 'emerald'
-    if (status === 'scheduled') return 'amber'
-    return 'outline'
-  }
+  const filteredContent = React.useMemo(() => {
+    if (activeTab === 'all') return content
+    return content.filter((c) => {
+      if (activeTab === 'blog') return c.type === 'blog_post'
+      if (activeTab === 'linkedin') return c.type === 'linkedin_post'
+      if (activeTab === 'ads') return c.type === 'ad_copy'
+      return true
+    })
+  }, [content, activeTab])
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Content</h1>
-          <p className="text-foreground-muted mt-1">Create and manage your marketing content</p>
+          <p className="text-foreground-muted mt-1">
+            Manage and generate marketing content with AI
+          </p>
         </div>
-        <Button>
-          <Plus className="w-4 h-4" />
-          Create Content
+        <Button
+          variant="primary"
+          onClick={() => setShowGenerator(true)}
+          className="gap-2"
+        >
+          <Sparkles className="w-4 h-4" />
+          Generate Content
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
-        {contents.map((content) => (
-          <Card key={content.id} hover>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                    <FileText className="w-6 h-6 text-blue-500" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-foreground">{content.title}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="outline">{getTypeLabel(content.type)}</Badge>
-                      <span className="text-xs text-foreground-subtle flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {content.updatedAt}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <Badge variant={getStatusVariant(content.status)}>
-                  {content.status}
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {/* Filters */}
+      <Tabs defaultValue="all" onValueChange={setActiveTab}>
+        <TabsList>
+          <TabsTrigger value="all">All ({content.length})</TabsTrigger>
+          <TabsTrigger value="blog">
+            Blog ({content.filter((c) => c.type === 'blog_post').length})
+          </TabsTrigger>
+          <TabsTrigger value="linkedin">
+            LinkedIn ({content.filter((c) => c.type === 'linkedin_post').length})
+          </TabsTrigger>
+          <TabsTrigger value="ads">
+            Ads ({content.filter((c) => c.type === 'ad_copy').length})
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {/* Content Grid */}
+      {loading ? (
+        <div className="flex items-center justify-center h-64">
+          <Spinner size="lg" />
+        </div>
+      ) : filteredContent.length === 0 ? (
+        <div className="text-center py-16">
+          <p className="text-foreground-muted">No content found</p>
+          <Button
+            variant="primary"
+            onClick={() => setShowGenerator(true)}
+            className="mt-4 gap-2"
+          >
+            <Sparkles className="w-4 h-4" />
+            Generate Your First Content
+          </Button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredContent.map((item) => (
+            <ContentCard
+              key={item.id}
+              {...item}
+              onClick={(id) => console.log('View content:', id)}
+              onEdit={(id) => console.log('Edit content:', id)}
+              onDelete={(id) => console.log('Delete content:', id)}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Generator Modal */}
+      <ContentGenerator
+        open={showGenerator}
+        onClose={() => setShowGenerator(false)}
+        onGenerate={handleGenerate}
+        loading={loading}
+      />
     </div>
   )
 }
